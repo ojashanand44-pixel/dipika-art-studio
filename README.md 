@@ -1,0 +1,155 @@
+# 🎨 Dipika Art — Full Stack Website
+
+A complete art gallery & shop for Dipika — zero npm dependencies, pure Node.js.
+
+---
+
+## 🚀 How to Run
+
+```bash
+# Step 1 — enter the project folder
+cd dipika-backend
+
+# Step 2 — start the server
+node server.js
+
+# Or, if you have Node.js v18+, use watch mode (auto-restarts on changes):
+node --watch server.js
+```
+
+The site will be live at:
+- **Website:**  http://localhost:3000
+- **Admin:**    http://localhost:3000/admin
+- **API:**      http://localhost:3000/api
+
+---
+
+## 🔐 Admin Login
+
+| Field    | Value       |
+|----------|-------------|
+| Username | `dipika`    |
+| Password | `dipika123` |
+
+**Change your password immediately** in Settings after first login.
+
+---
+
+## 📁 Project Structure
+
+```
+dipika-backend/
+├── server.js          ← Main server (all backend logic)
+├── package.json
+├── README.md
+├── data/              ← JSON database (auto-created)
+│   ├── artworks.json  ← All paintings
+│   ├── orders.json    ← Purchase enquiries
+│   ├── commissions.json
+│   ├── newsletter.json
+│   └── users.json     ← Admin accounts
+└── public/            ← Static files served to browser
+    ├── index.html     ← The main website (frontend)
+    └── admin.html     ← Admin dashboard
+```
+
+---
+
+## 🌐 API Reference
+
+All endpoints are at `/api/...`
+
+### Artworks
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| GET    | `/api/artworks` | No | List artworks (supports `?category=`, `?sold=`, `?q=`, `?sort=`, `?page=`, `?limit=`) |
+| GET    | `/api/artworks/:id` | No | Get single artwork + bump view count |
+| POST   | `/api/artworks` | ✅ Admin | Add new artwork |
+| PUT    | `/api/artworks/:id` | ✅ Admin | Update artwork |
+| DELETE | `/api/artworks/:id` | ✅ Admin | Delete artwork |
+
+### Orders
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| POST   | `/api/orders` | No | Submit purchase enquiry |
+| GET    | `/api/orders` | ✅ Admin | List all orders |
+| PUT    | `/api/orders/:id` | ✅ Admin | Update order status |
+
+### Commissions
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| POST   | `/api/commissions` | No | Submit commission request |
+| GET    | `/api/commissions` | ✅ Admin | List all commissions |
+| PUT    | `/api/commissions/:id` | ✅ Admin | Update commission status |
+
+### Newsletter
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| POST   | `/api/newsletter` | No | Subscribe |
+| GET    | `/api/newsletter` | ✅ Admin | List subscribers |
+| DELETE | `/api/newsletter/:email` | ✅ Admin | Unsubscribe |
+
+### Auth
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| POST   | `/api/auth/login` | No | Login → returns token |
+| POST   | `/api/auth/logout` | ✅ | Revoke token |
+| GET    | `/api/auth/me` | ✅ | Verify token |
+| POST   | `/api/auth/change-password` | ✅ | Change password |
+
+### Stats
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| GET    | `/api/stats` | ✅ Admin | Dashboard statistics |
+
+---
+
+## 💡 Connect Frontend to API
+
+The frontend (`public/index.html`) currently works standalone.  
+To make it talk to the API (live data), update the JS in index.html:
+
+```javascript
+// Example: load artworks from API
+const res = await fetch('/api/artworks?category=all&limit=20');
+const { data } = await res.json();
+// data = array of artwork objects
+```
+
+```javascript
+// Example: submit commission form
+const res = await fetch('/api/commissions', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({
+    name: 'Buyer Name',
+    email: 'buyer@email.com',
+    subject: 'Portrait of my dog',
+    budget: '₹10,000–15,000',
+    size: '12×16 in',
+    description: 'I want a charcoal portrait of my golden retriever...'
+  })
+});
+const result = await res.json(); // { success: true, id: 'comm_xxx', message: '...' }
+```
+
+---
+
+## 🔒 Security Notes
+
+- Tokens expire after **8 hours**
+- Passwords are hashed with **SHA-256**
+- All admin routes require `Authorization: Bearer <token>` header
+- CORS is open (`*`) — restrict to your domain in production
+
+---
+
+## 🚢 Deploying to Production
+
+1. **Railway / Render / Fly.io** — just upload the folder and run `node server.js`
+2. **VPS** — use PM2: `pm2 start server.js --name dipika-art`
+3. **Custom domain** — point your domain to the server IP, use Nginx as reverse proxy
+
+---
+
+*Made with ❤️ for Dipika*

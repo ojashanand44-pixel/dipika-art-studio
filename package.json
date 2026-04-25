@@ -1,0 +1,13 @@
+{
+  "name": "dipika-art",
+  "version": "1.0.0",
+  "description": "Dipika Art — Original Paintings Website + Backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": ["art", "gallery", "e-commerce"],
+  "author": "Dipika",
+  "license": "UNLICENSED"
+}

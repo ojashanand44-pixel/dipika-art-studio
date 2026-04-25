@@ -1,0 +1,9 @@
+[
+  {
+    "id": "usr_admin",
+    "username": "dipika",
+    "passwordHash": "3520b054473f355300154fe799d54f476bd1c90f3568124b8395f668b4aa5a6e",
+    "role": "admin",
+    "createdAt": "2025-01-01T00:00:00Z"
+  }
+]
