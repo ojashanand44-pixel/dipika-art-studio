@@ -103,7 +103,23 @@ function requireAuth(req, res) {
     sendJSON(res, 401, { error: 'Unauthorized' });
     return null;
   }
-  return entry;
+  const users = DB.read('users');
+  const user = users.find(u => u.id === entry.userId);
+  if (!user) {
+    sendJSON(res, 401, { error: 'Unauthorized' });
+    return null;
+  }
+  return user;
+}
+
+function requireAdmin(req, res) {
+  const user = requireAuth(req, res);
+  if (!user) return null;
+  if (user.role !== 'admin') {
+    sendJSON(res, 403, { error: 'Forbidden: Admin only' });
+    return null;
+  }
+  return user;
 }
 
 /* ══════════════════════════════════════
@@ -184,7 +200,7 @@ function paginate(arr, query) {
 
 // ── ARTWORKS ──────────────────────────
 async function handleArtworks(req, res, parts, query) {
-  const id     = parts[3];
+  const id     = parts[2];
   const method = req.method;
 
   // GET /api/artworks
@@ -229,7 +245,7 @@ async function handleArtworks(req, res, parts, query) {
 
   // POST /api/artworks  (admin)
   if (method === 'POST') {
-    if (!requireAuth(req, res)) return;
+    if (!requireAdmin(req, res)) return;
     const body  = await readBody(req);
     const works = DB.read('artworks');
     const artwork = {
@@ -256,7 +272,7 @@ async function handleArtworks(req, res, parts, query) {
 
   // PUT /api/artworks/:id  (admin)
   if (method === 'PUT' && id) {
-    if (!requireAuth(req, res)) return;
+    if (!requireAdmin(req, res)) return;
     const body  = await readBody(req);
     const works = DB.read('artworks');
     const idx   = works.findIndex(w => w.id === id);
@@ -270,7 +286,7 @@ async function handleArtworks(req, res, parts, query) {
 
   // DELETE /api/artworks/:id  (admin)
   if (method === 'DELETE' && id) {
-    if (!requireAuth(req, res)) return;
+    if (!requireAdmin(req, res)) return;
     let works = DB.read('artworks');
     const before = works.length;
     works = works.filter(w => w.id !== id);
@@ -284,20 +300,69 @@ async function handleArtworks(req, res, parts, query) {
 
 // ── ORDERS ───────────────────────────
 async function handleOrders(req, res, parts, query) {
-  const id     = parts[3];
+  const id     = parts[2];
   const method = req.method;
+
+  // GET /api/orders/me (customer)
+  if (method === 'GET' && id === 'me') {
+    const user = requireAuth(req, res);
+    if (!user) return;
+    let orders = DB.read('orders').filter(o => o.userId === user.id);
+    orders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    return sendJSON(res, 200, paginate(orders, query));
+  }
 
   // GET /api/orders (admin)
   if (method === 'GET' && !id) {
-    if (!requireAuth(req, res)) return;
+    if (!requireAdmin(req, res)) return;
     let orders = DB.read('orders');
     if (query.status) orders = orders.filter(o => o.status === query.status);
     orders.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     return sendJSON(res, 200, paginate(orders, query));
   }
 
+  // POST /api/orders/checkout — simulated payment
+  if (method === 'POST' && id === 'checkout') {
+    const user = requireAuth(req, res);
+    if (!user) return;
+    const body   = await readBody(req);
+    const works  = DB.read('artworks');
+    const orders = DB.read('orders');
+
+    const artworkIndex = works.findIndex(w => w.id === body.artworkId);
+    if (artworkIndex === -1) return sendJSON(res, 404, { error: 'Artwork not found' });
+    const artwork = works[artworkIndex];
+    if (artwork.sold) return sendJSON(res, 400, { error: 'Artwork already sold' });
+
+    if (!body.cardNumber || !body.shippingAddress) {
+      return sendJSON(res, 400, { error: 'Payment and shipping details required' });
+    }
+
+    // Simulate payment success, mark sold
+    works[artworkIndex].sold = true;
+    DB.write('artworks', works);
+
+    const order = {
+      id:          uid('ord'),
+      userId:      user.id,
+      artworkId:   artwork.id,
+      artworkTitle:artwork.title,
+      price:       artwork.price,
+      buyerName:   body.name || user.username,
+      buyerEmail:  body.email || '',
+      buyerCity:   body.shippingAddress,
+      status:      'confirmed', // paid and confirmed
+      createdAt:   new Date().toISOString()
+    };
+    orders.push(order);
+    DB.write('orders', orders);
+
+    console.log(`\n💳 PAYMENT RECEIVED: ${artwork.title} — ${order.buyerName}`);
+    return sendJSON(res, 201, { success: true, orderId: order.id, message: "Payment successful!" });
+  }
+
   // POST /api/orders — place enquiry/order
-  if (method === 'POST') {
+  if (method === 'POST' && !id) {
     const body   = await readBody(req);
     const works  = DB.read('artworks');
     const orders = DB.read('orders');
@@ -337,7 +402,7 @@ async function handleOrders(req, res, parts, query) {
 
   // PUT /api/orders/:id (admin)
   if (method === 'PUT' && id) {
-    if (!requireAuth(req, res)) return;
+    if (!requireAdmin(req, res)) return;
     const body   = await readBody(req);
     const orders = DB.read('orders');
     const idx    = orders.findIndex(o => o.id === id);
@@ -362,12 +427,12 @@ async function handleOrders(req, res, parts, query) {
 
 // ── COMMISSIONS ──────────────────────
 async function handleCommissions(req, res, parts, query) {
-  const id     = parts[3];
+  const id     = parts[2];
   const method = req.method;
 
   // GET /api/commissions (admin)
   if (method === 'GET') {
-    if (!requireAuth(req, res)) return;
+    if (!requireAdmin(req, res)) return;
     let comms = DB.read('commissions');
     if (query.status) comms = comms.filter(c => c.status === query.status);
     comms.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -406,7 +471,7 @@ async function handleCommissions(req, res, parts, query) {
 
   // PUT /api/commissions/:id (admin)
   if (method === 'PUT' && id) {
-    if (!requireAuth(req, res)) return;
+    if (!requireAdmin(req, res)) return;
     const body  = await readBody(req);
     const comms = DB.read('commissions');
     const idx   = comms.findIndex(c => c.id === id);
@@ -425,7 +490,7 @@ async function handleCommissions(req, res, parts, query) {
 // ── NEWSLETTER ───────────────────────
 async function handleNewsletter(req, res, parts, query) {
   const method = req.method;
-  const email  = parts[3] ? decodeURIComponent(parts[3]) : null;
+  const email  = parts[2] ? decodeURIComponent(parts[2]) : null;
 
   // POST /api/newsletter
   if (method === 'POST') {
@@ -448,7 +513,7 @@ async function handleNewsletter(req, res, parts, query) {
 
   // GET /api/newsletter (admin)
   if (method === 'GET') {
-    if (!requireAuth(req, res)) return;
+    if (!requireAdmin(req, res)) return;
     const subs = DB.read('newsletter');
     return sendJSON(res, 200, paginate(subs, query));
   }
@@ -468,8 +533,36 @@ async function handleNewsletter(req, res, parts, query) {
 
 // ── AUTH ─────────────────────────────
 async function handleAuth(req, res, parts) {
-  const action = parts[3];
+  const action = parts[2];
   const method = req.method;
+
+  // POST /api/auth/register
+  if (method === 'POST' && action === 'register') {
+    const body  = await readBody(req);
+    const users = DB.read('users');
+    const username = (body.username || '').trim();
+    if (!username || !body.password || body.password.length < 6) {
+      return sendJSON(res, 400, { error: 'Invalid username or short password' });
+    }
+    if (users.find(u => u.username === username)) {
+      return sendJSON(res, 409, { error: 'Username already exists' });
+    }
+    const user = {
+      id: uid('usr'),
+      username,
+      passwordHash: sha256(body.password),
+      role: 'customer',
+      createdAt: new Date().toISOString()
+    };
+    users.push(user);
+    DB.write('users', users);
+    const token = issueToken(user.id);
+    console.log(`\n🔐 REGISTER: ${user.username} at ${new Date().toISOString()}`);
+    return sendJSON(res, 201, {
+      token,
+      user: { id: user.id, username: user.username, role: user.role }
+    });
+  }
 
   // POST /api/auth/login
   if (method === 'POST' && action === 'login') {
@@ -502,21 +595,18 @@ async function handleAuth(req, res, parts) {
 
   // GET /api/auth/me
   if (method === 'GET' && action === 'me') {
-    const entry = requireAuth(req, res);
-    if (!entry) return;
-    const users = DB.read('users');
-    const user  = users.find(u => u.id === entry.userId);
-    if (!user) return sendJSON(res, 401, { error: 'User not found' });
+    const user = requireAuth(req, res);
+    if (!user) return;
     return sendJSON(res, 200, { id: user.id, username: user.username, role: user.role });
   }
 
-  // POST /api/auth/change-password (admin)
+  // POST /api/auth/change-password
   if (method === 'POST' && action === 'change-password') {
-    const entry = requireAuth(req, res);
-    if (!entry) return;
+    const user = requireAuth(req, res);
+    if (!user) return;
     const body  = await readBody(req);
     const users = DB.read('users');
-    const idx   = users.findIndex(u => u.id === entry.userId);
+    const idx   = users.findIndex(u => u.id === user.id);
     if (idx === -1) return sendJSON(res, 404, { error: 'User not found' });
 
     const oldHash = sha256(body.oldPassword || '');
@@ -536,7 +626,7 @@ async function handleAuth(req, res, parts) {
 
 // ── STATS ────────────────────────────
 async function handleStats(req, res) {
-  if (!requireAuth(req, res)) return;
+  if (!requireAdmin(req, res)) return;
   const artworks    = DB.read('artworks');
   const orders      = DB.read('orders');
   const commissions = DB.read('commissions');

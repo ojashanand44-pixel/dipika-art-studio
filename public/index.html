@@ -60,9 +60,7 @@ body.cur-hover .cursor  { width: 20px; height: 20px; background: var(--gold); }
 body.cur-hover .cursor-ring { width: 60px; height: 60px; border-color: var(--gold); }
 body.cur-click .cursor  { width: 6px; height: 6px; }
 
-/* ════════════════════════════════════════
-   INTRO — GOD LEVEL
-════════════════════════════════════════ */
+
 #intro {
   position: fixed;
   inset: 0;
@@ -670,7 +668,6 @@ footer { background: var(--deep); padding: 60px 48px 40px; border-top: 1px solid
 .modal-overlay.open { opacity: 1; pointer-events: all; }
 .modal { background: var(--cream); border-radius: 8px; width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto; display: grid; grid-template-columns: 1.1fr 1fr; transform: scale(0.95) translateY(20px); transition: transform 0.3s; }
 .modal-overlay.open .modal { transform: scale(1) translateY(0); }
-.modal-img { }
 .modal-img svg { display: block; width: 100%; }
 .modal-body { padding: 40px 36px; }
 .modal-close { position: absolute; top: 20px; right: 20px; width: 36px; height: 36px; background: var(--ink); color: var(--cream); border: none; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; }
@@ -684,6 +681,21 @@ footer { background: var(--deep); padding: 60px 48px 40px; border-top: 1px solid
 .modal-price { font-family: var(--font-display); font-size: 32px; font-weight: 700; color: var(--ink); margin-bottom: 20px; }
 .modal-btn { width: 100%; background: var(--ink); color: var(--cream); border: none; padding: 16px; border-radius: 100px; font-size: 14px; font-weight: 500; font-family: var(--font-body); cursor: pointer; transition: background 0.2s; }
 .modal-btn:hover { background: var(--sepia); }
+
+/* ── AUTH & CHECKOUT MODALS ── */
+.form-group { margin-bottom: 16px; }
+.form-label { display: block; font-size: 13px; color: var(--sepia); margin-bottom: 6px; }
+.form-input { width: 100%; padding: 12px 16px; border: 1px solid rgba(139,111,71,0.2); border-radius: 4px; background: transparent; color: var(--ink); font-family: var(--font-body); font-size: 14px; outline: none; transition: border-color 0.2s; }
+.form-input:focus { border-color: var(--ink); }
+.modal-tabs { display: flex; border-bottom: 1px solid rgba(139,111,71,0.2); margin-bottom: 24px; }
+.m-tab { padding: 12px 24px; cursor: pointer; color: var(--sepia); font-weight: 500; font-size: 14px; border-bottom: 2px solid transparent; transition: all 0.2s; }
+.m-tab.active { color: var(--ink); border-bottom-color: var(--ink); }
+.order-card { padding: 16px; border: 1px solid rgba(139,111,71,0.15); border-radius: 4px; margin-bottom: 12px; }
+.o-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--ink); }
+.o-meta { font-size: 12px; color: var(--sepia); margin-top: 4px; }
+.o-status { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; margin-top: 8px; }
+.o-status.pending { background: #fff3cd; color: #856404; }
+.o-status.confirmed { background: #d4edda; color: #155724; }
 </style>
 </head>
 <body>
@@ -789,7 +801,10 @@ footer { background: var(--deep); padding: 60px 48px 40px; border-top: 1px solid
     <li onclick="document.querySelector('.gallery-section').scrollIntoView({behavior:'smooth'})">Gallery</li>
     <li onclick="document.querySelector('.artist-section').scrollIntoView({behavior:'smooth'})">About Dipika</li>
     <li onclick="document.querySelector('.how-section').scrollIntoView({behavior:'smooth'})">Commissions</li>
-    <li onclick="document.querySelector('.testimonials').scrollIntoView({behavior:'smooth'})">Reviews</li>
+    <li id="navLogin" onclick="openAuthModal('login')">Log In</li>
+    <li id="navSignup" onclick="openAuthModal('register')">Sign Up</li>
+    <li id="navOrders" style="display:none;" onclick="openOrdersModal()">My Orders</li>
+    <li id="navLogout" style="display:none;" onclick="logout()">Log Out</li>
   </ul>
   <button class="nav-cta" onclick="document.querySelector('.cta-section').scrollIntoView({behavior:'smooth'})">Request a commission →</button>
 </nav>
@@ -1406,7 +1421,72 @@ footer { background: var(--deep); padding: 60px 48px 40px; border-top: 1px solid
       <p class="modal-desc" id="modalDesc"></p>
       <div class="modal-specs" id="modalSpecs"></div>
       <div class="modal-price" id="modalPrice"></div>
-      <button class="modal-btn">Enquire to purchase →</button>
+      <button class="modal-btn" id="modalActionBtn" onclick="handleArtworkAction()">Enquire to purchase →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Auth Modal -->
+<div class="modal-overlay" id="authModal" onclick="closeModal(event, 'authModal')">
+  <div class="modal" style="position:relative; max-width: 400px; display:block; padding: 32px;">
+    <button class="modal-close" onclick="document.getElementById('authModal').classList.remove('open')">×</button>
+    <div class="modal-tabs">
+      <div class="m-tab active" id="tabLogin" onclick="switchAuthTab('login')">Log In</div>
+      <div class="m-tab" id="tabRegister" onclick="switchAuthTab('register')">Sign Up</div>
+    </div>
+    <form id="authForm" onsubmit="handleAuthSubmit(event)">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" id="authUsername" class="form-input" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="authPassword" class="form-input" required minlength="6">
+      </div>
+      <div id="authError" style="color:red; font-size:12px; margin-bottom:12px;"></div>
+      <button type="submit" class="modal-btn" id="authBtn">Log In</button>
+    </form>
+  </div>
+</div>
+
+<!-- Checkout Modal -->
+<div class="modal-overlay" id="checkoutModal" onclick="closeModal(event, 'checkoutModal')">
+  <div class="modal" style="position:relative; max-width: 500px; display:block; padding: 32px;">
+    <button class="modal-close" onclick="document.getElementById('checkoutModal').classList.remove('open')">×</button>
+    <h2 class="modal-title">Secure Checkout</h2>
+    <p class="modal-desc" id="checkoutDesc"></p>
+    <form id="checkoutForm" onsubmit="handleCheckout(event)">
+      <div class="form-group">
+        <label class="form-label">Shipping Address</label>
+        <textarea id="coAddress" class="form-input" rows="3" required></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Card Number (Simulated)</label>
+        <input type="text" id="coCard" class="form-input" placeholder="4242 4242 4242 4242" required>
+      </div>
+      <div style="display:flex; gap:16px;">
+        <div class="form-group" style="flex:1;">
+          <label class="form-label">Expiry</label>
+          <input type="text" class="form-input" placeholder="MM/YY" required>
+        </div>
+        <div class="form-group" style="flex:1;">
+          <label class="form-label">CVC</label>
+          <input type="text" class="form-input" placeholder="123" required>
+        </div>
+      </div>
+      <div id="coError" style="color:red; font-size:12px; margin-bottom:12px;"></div>
+      <button type="submit" class="modal-btn" id="coBtn">Pay Now</button>
+    </form>
+  </div>
+</div>
+
+<!-- Orders Modal -->
+<div class="modal-overlay" id="ordersModal" onclick="closeModal(event, 'ordersModal')">
+  <div class="modal" style="position:relative; max-width: 600px; display:block; padding: 32px;">
+    <button class="modal-close" onclick="document.getElementById('ordersModal').classList.remove('open')">×</button>
+    <h2 class="modal-title">My Orders</h2>
+    <div id="ordersList" style="margin-top:24px; max-height:400px; overflow-y:auto;">
+      Loading...
     </div>
   </div>
 </div>
@@ -1576,6 +1656,10 @@ const artworks = [
 
 function openModal(idx) {
   const a = artworks[idx];
+  const dynamicArt = artworksData.find(w => w.title === a.title);
+  currentArtworkId = dynamicArt ? dynamicArt.id : null;
+  const isSold = dynamicArt ? dynamicArt.sold : false;
+  
   document.getElementById('modalEyebrow').textContent = a.eyebrow;
   document.getElementById('modalTitle').textContent   = a.title;
   document.getElementById('modalDesc').textContent    = a.desc;
@@ -1593,13 +1677,180 @@ function openModal(idx) {
          <div style="font-family:var(--font-elegant);font-style:italic;font-size:14px;margin-top:8px;">Preview</div>
        </div>
      </div>`;
+     
+  const actionBtn = document.getElementById('modalActionBtn');
+  if (isSold) {
+    actionBtn.textContent = 'Sold Out';
+    actionBtn.style.background = '#888';
+    actionBtn.disabled = true;
+  } else if (localStorage.getItem('token')) {
+    actionBtn.textContent = 'Buy Now →';
+    actionBtn.style.background = 'var(--ink)';
+    actionBtn.disabled = false;
+  } else {
+    actionBtn.textContent = 'Log In to Buy →';
+    actionBtn.style.background = 'var(--ink)';
+    actionBtn.disabled = false;
+  }
+  
   document.getElementById('modal').classList.add('open');
 }
 
-function closeModal(e) {
-  if (!e || e.target.id === 'modal') document.getElementById('modal').classList.remove('open');
+function closeModal(e, id = 'modal') {
+  if (!e || e.target.id === id) document.getElementById(id).classList.remove('open');
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.addEventListener('keydown', e => { 
+  if (e.key === 'Escape') {
+    closeModal(null, 'modal');
+    closeModal(null, 'authModal');
+    closeModal(null, 'checkoutModal');
+    closeModal(null, 'ordersModal');
+  } 
+});
+
+/* ══════════════════════════════════════
+   AUTH & CHECKOUT LOGIC
+══════════════════════════════════════ */
+let artworksData = [];
+let currentArtworkId = null;
+let currentAuthAction = 'login';
+
+async function fetchArtworks() {
+  const res = await fetch('/api/artworks');
+  if (res.ok) {
+    const json = await res.json();
+    artworksData = json.data;
+  }
+}
+fetchArtworks();
+
+function checkAuth() {
+  const token = localStorage.getItem('token');
+  if (token) {
+    document.getElementById('navLogin').style.display = 'none';
+    document.getElementById('navSignup').style.display = 'none';
+    document.getElementById('navOrders').style.display = 'inline-block';
+    document.getElementById('navLogout').style.display = 'inline-block';
+  } else {
+    document.getElementById('navLogin').style.display = 'inline-block';
+    document.getElementById('navSignup').style.display = 'inline-block';
+    document.getElementById('navOrders').style.display = 'none';
+    document.getElementById('navLogout').style.display = 'none';
+  }
+}
+checkAuth();
+
+function logout() {
+  localStorage.removeItem('token');
+  checkAuth();
+}
+
+function openAuthModal(action) {
+  switchAuthTab(action);
+  document.getElementById('authModal').classList.add('open');
+}
+
+function switchAuthTab(action) {
+  currentAuthAction = action;
+  document.getElementById('tabLogin').classList.remove('active');
+  document.getElementById('tabRegister').classList.remove('active');
+  if (action === 'login') {
+    document.getElementById('tabLogin').classList.add('active');
+    document.getElementById('authBtn').textContent = 'Log In';
+  } else {
+    document.getElementById('tabRegister').classList.add('active');
+    document.getElementById('authBtn').textContent = 'Sign Up';
+  }
+  document.getElementById('authError').textContent = '';
+}
+
+async function handleAuthSubmit(e) {
+  e.preventDefault();
+  const username = document.getElementById('authUsername').value;
+  const password = document.getElementById('authPassword').value;
+  const path = currentAuthAction === 'login' ? '/api/auth/login' : '/api/auth/register';
+  
+  const res = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, password })
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    document.getElementById('authError').textContent = data.error || 'Failed';
+  } else {
+    localStorage.setItem('token', data.token);
+    checkAuth();
+    document.getElementById('authModal').classList.remove('open');
+    document.getElementById('authForm').reset();
+  }
+}
+
+function handleArtworkAction() {
+  if (!localStorage.getItem('token')) {
+    closeModal(null, 'modal');
+    openAuthModal('login');
+  } else {
+    closeModal(null, 'modal');
+    openCheckoutModal();
+  }
+}
+
+function openCheckoutModal() {
+  const art = artworksData.find(w => w.id === currentArtworkId);
+  document.getElementById('checkoutDesc').textContent = 'Purchasing: ' + (art ? art.title : 'Artwork') + ' for ₹' + (art ? art.price : '');
+  document.getElementById('checkoutModal').classList.add('open');
+}
+
+async function handleCheckout(e) {
+  e.preventDefault();
+  const address = document.getElementById('coAddress').value;
+  const card = document.getElementById('coCard').value;
+  const token = localStorage.getItem('token');
+  
+  const res = await fetch('/api/orders/checkout', {
+    method: 'POST',
+    headers: { 
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + token
+    },
+    body: JSON.stringify({ artworkId: currentArtworkId, shippingAddress: address, cardNumber: card })
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    document.getElementById('coError').textContent = data.error || 'Checkout failed';
+  } else {
+    alert('Payment successful!');
+    document.getElementById('checkoutModal').classList.remove('open');
+    document.getElementById('checkoutForm').reset();
+    fetchArtworks(); // refresh artwork state
+  }
+}
+
+async function openOrdersModal() {
+  document.getElementById('ordersList').innerHTML = 'Loading...';
+  document.getElementById('ordersModal').classList.add('open');
+  const token = localStorage.getItem('token');
+  const res = await fetch('/api/orders/me', {
+    headers: { 'Authorization': 'Bearer ' + token }
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    document.getElementById('ordersList').innerHTML = `<div style="color:red">Failed to load orders</div>`;
+    return;
+  }
+  if (!data.data || data.data.length === 0) {
+    document.getElementById('ordersList').innerHTML = '<div>No orders found.</div>';
+    return;
+  }
+  document.getElementById('ordersList').innerHTML = data.data.map(o => `
+    <div class="order-card">
+      <div class="o-title">${o.artworkTitle}</div>
+      <div class="o-meta">Price: ₹${o.price} &middot; Date: ${new Date(o.createdAt).toLocaleDateString()}</div>
+      <div class="o-status ${o.status}">${o.status}</div>
+    </div>
+  `).join('');
+}
 </script>
 </body>
 </html>

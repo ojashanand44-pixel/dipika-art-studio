@@ -5,5 +5,12 @@
     "passwordHash": "3520b054473f355300154fe799d54f476bd1c90f3568124b8395f668b4aa5a6e",
     "role": "admin",
     "createdAt": "2025-01-01T00:00:00Z"
+  },
+  {
+    "id": "usr_mojrlchv_a907afba",
+    "username": "ojashanand",
+    "passwordHash": "df3ab91daabaf6f92a9a712235054fafe0c175b8d15bef25739e85de39d216b0",
+    "role": "customer",
+    "createdAt": "2026-04-29T07:59:49.125Z"
   }
 ]

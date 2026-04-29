@@ -9,10 +9,14 @@
     "year": 2024,
     "description": "A contemplative portrait drawn entirely in graphite — studying light, shadow, and the quiet space between expression and feeling. The eyes took three sessions to get right.",
     "shipping": "Free · Flat-packed with certificate",
-    "sold": false,
+    "sold": true,
     "featured": true,
     "image": "/images/reverie-portrait.jpg",
-    "tags": ["portrait", "graphite", "figurative"],
+    "tags": [
+      "portrait",
+      "graphite",
+      "figurative"
+    ],
     "createdAt": "2024-11-01T10:00:00Z",
     "views": 241
   },
@@ -29,7 +33,11 @@
     "sold": false,
     "featured": true,
     "image": "/images/midnight-garden.jpg",
-    "tags": ["botanical", "ink", "watercolor"],
+    "tags": [
+      "botanical",
+      "ink",
+      "watercolor"
+    ],
     "createdAt": "2024-11-15T10:00:00Z",
     "views": 189
   },
@@ -46,7 +54,11 @@
     "sold": true,
     "featured": true,
     "image": "/images/the-wanderer.jpg",
-    "tags": ["abstract", "charcoal", "gold"],
+    "tags": [
+      "abstract",
+      "charcoal",
+      "gold"
+    ],
     "createdAt": "2025-01-10T10:00:00Z",
     "views": 312
   },
@@ -63,7 +75,11 @@
     "sold": false,
     "featured": false,
     "image": "/images/in-stillness.jpg",
-    "tags": ["figure", "graphite", "minimalist"],
+    "tags": [
+      "figure",
+      "graphite",
+      "minimalist"
+    ],
     "createdAt": "2024-12-05T10:00:00Z",
     "views": 156
   },
@@ -80,7 +96,11 @@
     "sold": false,
     "featured": false,
     "image": "/images/valley-at-dawn.jpg",
-    "tags": ["landscape", "pen", "ink"],
+    "tags": [
+      "landscape",
+      "pen",
+      "ink"
+    ],
     "createdAt": "2025-02-01T10:00:00Z",
     "views": 98
   }
