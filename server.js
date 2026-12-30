@@ -41,7 +41,7 @@ const path    = require('path');
 const crypto  = require('crypto');
 const url     = require('url');
 
-const PORT     = 3000;
+const PORT     = process.env.PORT || 3000;
 const DATA_DIR = path.join(__dirname, 'data');
 const PUB_DIR  = path.join(__dirname, 'public');
 
@@ -72,8 +72,7 @@ const DB = {
 /* ══════════════════════════════════════
    AUTH — token store (in-memory)
 ══════════════════════════════════════ */
-const tokenStore = new Map(); // token → { userId, expiresAt }
-const TOKEN_TTL  = 8 * 60 * 60 * 1000; // 8 hours
+const TOKEN_TTL = 1000 * 60 * 60 * 24 * 7; // 7 days
 
 function sha256(str) {
   return crypto.createHash('sha256').update(str).digest('hex');
@@ -83,17 +82,28 @@ function generateToken() {
 }
 function issueToken(userId) {
   const token = generateToken();
-  tokenStore.set(token, { userId, expiresAt: Date.now() + TOKEN_TTL });
+  const tokens = DB.read('tokens') || {};
+  tokens[token] = { userId, expiresAt: Date.now() + TOKEN_TTL };
+  DB.write('tokens', tokens);
   return token;
 }
 function verifyToken(token) {
   if (!token) return null;
-  const entry = tokenStore.get(token);
+  const tokens = DB.read('tokens') || {};
+  const entry = tokens[token];
   if (!entry) return null;
-  if (Date.now() > entry.expiresAt) { tokenStore.delete(token); return null; }
+  if (Date.now() > entry.expiresAt) { 
+    delete tokens[token]; 
+    DB.write('tokens', tokens);
+    return null; 
+  }
   return entry;
 }
-function revokeToken(token) { tokenStore.delete(token); }
+function revokeToken(token) { 
+  const tokens = DB.read('tokens') || {};
+  delete tokens[token]; 
+  DB.write('tokens', tokens);
+}
 
 function requireAuth(req, res) {
   const auth  = req.headers.authorization || '';
@@ -153,6 +163,43 @@ function readBody(req) {
   });
 }
 
+// Parse multipart/form-data for file uploads
+function readMultipart(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on('data', c => chunks.push(c));
+    req.on('end', () => {
+      const buf = Buffer.concat(chunks);
+      const ct = req.headers['content-type'] || '';
+      const bm = ct.match(/boundary=(.+)$/);
+      if (!bm) return resolve({});
+      const boundary = Buffer.from('--' + bm[1]);
+      const parts = [];
+      let start = 0;
+      while (start < buf.length) {
+        const bIdx = buf.indexOf(boundary, start);
+        if (bIdx === -1) break;
+        const after = bIdx + boundary.length;
+        if (buf[after] === 45 && buf[after + 1] === 45) break; // --
+        const headerEnd = buf.indexOf(Buffer.from('\r\n\r\n'), after);
+        if (headerEnd === -1) break;
+        const headerStr = buf.slice(after + 2, headerEnd).toString();
+        const dataStart = headerEnd + 4;
+        const nextBound = buf.indexOf(boundary, dataStart);
+        const dataEnd   = nextBound === -1 ? buf.length : nextBound - 2;
+        const data = buf.slice(dataStart, dataEnd);
+        const nameM = headerStr.match(/name="([^"]+)"/);
+        const fileM = headerStr.match(/filename="([^"]+)"/);
+        if (nameM) parts.push({ name: nameM[1], filename: fileM?.[1], data });
+        start = nextBound === -1 ? buf.length : nextBound;
+      }
+      resolve(parts);
+    });
+    req.on('error', reject);
+  });
+}
+
+
 function serveStatic(res, filePath) {
   const ext = path.extname(filePath).toLowerCase();
   const mime = {
@@ -162,6 +209,9 @@ function serveStatic(res, filePath) {
     '.json': 'application/json',
     '.png':  'image/png',
     '.jpg':  'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.webp': 'image/webp',
+    '.gif':  'image/gif',
     '.svg':  'image/svg+xml',
     '.ico':  'image/x-icon',
     '.woff2':'font/woff2',
@@ -321,8 +371,8 @@ async function handleOrders(req, res, parts, query) {
     return sendJSON(res, 200, paginate(orders, query));
   }
 
-  // POST /api/orders/checkout — simulated payment
-  if (method === 'POST' && id === 'checkout') {
+  // POST /api/orders/init-payment — eSewa Initialization
+  if (method === 'POST' && id === 'init-payment') {
     const user = requireAuth(req, res);
     if (!user) return;
     const body   = await readBody(req);
@@ -334,31 +384,140 @@ async function handleOrders(req, res, parts, query) {
     const artwork = works[artworkIndex];
     if (artwork.sold) return sendJSON(res, 400, { error: 'Artwork already sold' });
 
-    if (!body.cardNumber || !body.shippingAddress) {
-      return sendJSON(res, 400, { error: 'Payment and shipping details required' });
+    if (!body.shippingAddress) {
+      return sendJSON(res, 400, { error: 'Shipping details required' });
     }
 
-    // Simulate payment success, mark sold
-    works[artworkIndex].sold = true;
-    DB.write('artworks', works);
-
+    // Create a pending order
+    const orderId = uid('ord');
     const order = {
-      id:          uid('ord'),
+      id:          orderId,
       userId:      user.id,
       artworkId:   artwork.id,
       artworkTitle:artwork.title,
       price:       artwork.price,
-      buyerName:   body.name || user.username,
-      buyerEmail:  body.email || '',
+      buyerName:   user.username,
       buyerCity:   body.shippingAddress,
-      status:      'confirmed', // paid and confirmed
+      status:      'pending_payment',
       createdAt:   new Date().toISOString()
     };
     orders.push(order);
     DB.write('orders', orders);
 
-    console.log(`\n💳 PAYMENT RECEIVED: ${artwork.title} — ${order.buyerName}`);
-    return sendJSON(res, 201, { success: true, orderId: order.id, message: "Payment successful!" });
+    // Generate eSewa Signature
+    const total_amount = artwork.price;
+    const transaction_uuid = orderId;
+    const product_code = 'EPAYTEST';
+    const secret = '8gBm/:&EnhH.1/q';
+
+    const message = `total_amount=${total_amount},transaction_uuid=${transaction_uuid},product_code=${product_code}`;
+    const hash = crypto.createHmac('sha256', secret).update(message).digest('base64');
+
+    return sendJSON(res, 200, {
+      amount: total_amount,
+      tax_amount: 0,
+      total_amount: total_amount,
+      transaction_uuid: transaction_uuid,
+      product_code: product_code,
+      product_service_charge: 0,
+      product_delivery_charge: 0,
+      success_url: 'http://localhost:3000/api/orders/verify-payment',
+      failure_url: 'http://localhost:3000/?payment=failed',
+      signed_field_names: 'total_amount,transaction_uuid,product_code',
+      signature: hash
+    });
+  }
+
+  // GET /api/orders/verify-payment — eSewa Callback
+  if (method === 'GET' && id === 'verify-payment') {
+    const urlObj = new URL(req.url, `http://${req.headers.host}`);
+    const dataParam = urlObj.searchParams.get('data');
+    
+    if (!dataParam) {
+      res.writeHead(302, { 'Location': '/?payment=failed' });
+      return res.end();
+    }
+    
+    let decodedData;
+    try {
+      const buffer = Buffer.from(dataParam, 'base64');
+      decodedData = JSON.parse(buffer.toString('utf-8'));
+    } catch (err) {
+      res.writeHead(302, { 'Location': '/?payment=failed' });
+      return res.end();
+    }
+
+    // Verify signature
+    const secret = '8gBm/:&EnhH.1/q';
+    // eSewa returns total_amount as a string, sometimes with commas. We must ensure it matches.
+    const message = `total_amount=${decodedData.total_amount.replace(/,/g, '')},transaction_uuid=${decodedData.transaction_uuid},product_code=${decodedData.product_code}`;
+    const hash = crypto.createHmac('sha256', secret).update(message).digest('base64');
+
+    if (hash !== decodedData.signature || decodedData.status !== 'COMPLETE') {
+      console.log('eSewa Verification Failed:', decodedData);
+      res.writeHead(302, { 'Location': '/?payment=failed' });
+      return res.end();
+    }
+
+    // Payment is authentic!
+    const orders = DB.read('orders');
+    const works = DB.read('artworks');
+    const orderIndex = orders.findIndex(o => o.id === decodedData.transaction_uuid);
+    
+    if (orderIndex !== -1 && orders[orderIndex].status === 'pending_payment') {
+      orders[orderIndex].status = 'confirmed';
+      DB.write('orders', orders);
+      
+      const artIndex = works.findIndex(w => w.id === orders[orderIndex].artworkId);
+      if (artIndex !== -1) {
+        works[artIndex].sold = true;
+        DB.write('artworks', works);
+      }
+      console.log(`\\n✅ ESEWA PAYMENT SUCCESS: ${works[artIndex].title} — Order ID: ${decodedData.transaction_uuid}`);
+    }
+
+    res.writeHead(302, { 'Location': '/?payment=success' });
+    return res.end();
+  }
+
+  // POST /api/orders/gpay-checkout — Google Pay Test Simulation
+  if (method === 'POST' && id === 'gpay-checkout') {
+    const user = requireAuth(req, res);
+    if (!user) return;
+    const body   = await readBody(req);
+    const works  = DB.read('artworks');
+    const orders = DB.read('orders');
+
+    const artworkIndex = works.findIndex(w => w.id === body.artworkId);
+    if (artworkIndex === -1) return sendJSON(res, 404, { error: 'Artwork not found' });
+    const artwork = works[artworkIndex];
+    if (artwork.sold) return sendJSON(res, 400, { error: 'Artwork already sold' });
+
+    if (!body.shippingAddress || !body.paymentData) {
+      return sendJSON(res, 400, { error: 'Payment data and shipping details required' });
+    }
+
+    // Google Pay token received. In test mode we just accept it and mark as sold.
+    works[artworkIndex].sold = true;
+    DB.write('artworks', works);
+
+    const orderId = uid('ord');
+    const order = {
+      id:          orderId,
+      userId:      user.id,
+      artworkId:   artwork.id,
+      artworkTitle:artwork.title,
+      price:       artwork.price,
+      buyerName:   user.username,
+      buyerCity:   body.shippingAddress,
+      status:      'confirmed', // paid via GPay Test
+      createdAt:   new Date().toISOString()
+    };
+    orders.push(order);
+    DB.write('orders', orders);
+
+    console.log(`\n✅ GOOGLE PAY (TEST) SUCCESS: ${artwork.title} — Order ID: ${orderId}`);
+    return sendJSON(res, 201, { success: true, orderId: orderId, message: "Google Pay successful!" });
   }
 
   // POST /api/orders — place enquiry/order
@@ -668,6 +827,31 @@ async function handleStats(req, res) {
 }
 
 /* ══════════════════════════════════════
+   FILE UPLOAD HANDLER
+══════════════════════════════════════ */
+async function handleUpload(req, res) {
+  if (req.method !== 'POST') return sendJSON(res, 405, { error: 'Method not allowed' });
+  if (!requireAdmin(req, res)) return;
+
+  const UPLOAD_DIR = path.join(PUB_DIR, 'uploads');
+  if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+
+  const parts = await readMultipart(req);
+  const filePart = parts.find(p => p.filename);
+  if (!filePart) return sendJSON(res, 400, { error: 'No file uploaded' });
+
+  const ext = path.extname(filePart.filename).toLowerCase();
+  const allowed = ['.jpg', '.jpeg', '.png', '.webp', '.gif'];
+  if (!allowed.includes(ext)) return sendJSON(res, 400, { error: 'Only images are allowed (jpg, png, webp, gif)' });
+
+  const filename = `artwork_${Date.now()}${ext}`;
+  const savePath = path.join(UPLOAD_DIR, filename);
+  fs.writeFileSync(savePath, filePart.data);
+
+  return sendJSON(res, 200, { url: `/uploads/${filename}` });
+}
+
+/* ══════════════════════════════════════
    MAIN REQUEST HANDLER
 ══════════════════════════════════════ */
 const server = http.createServer(async (req, res) => {
@@ -696,6 +880,7 @@ const server = http.createServer(async (req, res) => {
       if (resource === 'newsletter')  return await handleNewsletter(req, res, parts, rawQuery);
       if (resource === 'auth')        return await handleAuth(req, res, parts);
       if (resource === 'stats')       return await handleStats(req, res);
+      if (resource === 'upload')      return await handleUpload(req, res);
 
       return sendJSON(res, 404, { error: `Unknown resource: ${resource}` });
     } catch (err) {

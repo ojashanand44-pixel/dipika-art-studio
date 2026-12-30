@@ -9,7 +9,7 @@
     "year": 2024,
     "description": "A contemplative portrait drawn entirely in graphite — studying light, shadow, and the quiet space between expression and feeling. The eyes took three sessions to get right.",
     "shipping": "Free · Flat-packed with certificate",
-    "sold": true,
+    "sold": false,
     "featured": true,
     "image": "/images/reverie-portrait.jpg",
     "tags": [
@@ -18,7 +18,8 @@
       "figurative"
     ],
     "createdAt": "2024-11-01T10:00:00Z",
-    "views": 241
+    "views": 241,
+    "updatedAt": "2026-04-29T12:02:40.968Z"
   },
   {
     "id": "aw_002",
@@ -39,7 +40,8 @@
       "watercolor"
     ],
     "createdAt": "2024-11-15T10:00:00Z",
-    "views": 189
+    "views": 189,
+    "updatedAt": "2026-04-29T12:02:42.300Z"
   },
   {
     "id": "aw_003",
@@ -51,7 +53,7 @@
     "year": 2025,
     "description": "An expression of displacement and movement — charcoal gestural marks with real gold leaf detail pressed into specific intersections.",
     "shipping": "Free · Flat-packed with certificate",
-    "sold": true,
+    "sold": false,
     "featured": true,
     "image": "/images/the-wanderer.jpg",
     "tags": [
@@ -60,7 +62,8 @@
       "gold"
     ],
     "createdAt": "2025-01-10T10:00:00Z",
-    "views": 312
+    "views": 312,
+    "updatedAt": "2026-04-29T12:02:36.351Z"
   },
   {
     "id": "aw_004",
@@ -81,7 +84,8 @@
       "minimalist"
     ],
     "createdAt": "2024-12-05T10:00:00Z",
-    "views": 156
+    "views": 156,
+    "updatedAt": "2026-04-29T12:02:39.299Z"
   },
   {
     "id": "aw_005",
@@ -102,6 +106,26 @@
       "ink"
     ],
     "createdAt": "2025-02-01T10:00:00Z",
-    "views": 98
+    "views": 98,
+    "updatedAt": "2026-04-29T12:02:34.651Z"
+  },
+  {
+    "id": "aw_mok1jknf_81a63a95",
+    "title": "sketch",
+    "medium": "graphite",
+    "category": "portrait",
+    "size": "",
+    "price": 200000,
+    "year": 2026,
+    "description": "vrhfu",
+    "shipping": "Free shipping with certificate",
+    "sold": false,
+    "featured": true,
+    "image": "/uploads/artwork_1777466302533.jpeg",
+    "tags": [
+      "portrait"
+    ],
+    "createdAt": "2026-04-29T12:38:22.540Z",
+    "views": 0
   }
 ]

@@ -433,7 +433,7 @@ textarea.input{resize:vertical;min-height:80px;}
       <div class="stats-row" id="statsRow">
         <div class="stat-card"><div class="sc-label">Artworks Available</div><div class="sc-val" id="s-avail">—</div><div class="sc-sub">of <span id="s-total">—</span> total</div><div class="sc-icon">🖼</div></div>
         <div class="stat-card"><div class="sc-label">Pieces Sold</div><div class="sc-val" id="s-sold">—</div><div class="sc-sub">all time</div><div class="sc-icon">✅</div></div>
-        <div class="stat-card"><div class="sc-label">Revenue</div><div class="sc-val" id="s-rev">—</div><div class="sc-sub">confirmed orders</div><div class="sc-icon">₹</div></div>
+        <div class="stat-card"><div class="sc-label">Revenue</div><div class="sc-val" id="s-rev">—</div><div class="sc-sub">confirmed orders</div><div class="sc-icon">Rs. </div></div>
         <div class="stat-card"><div class="sc-label">Pending Orders</div><div class="sc-val" id="s-pend">—</div><div class="sc-sub">need response</div><div class="sc-icon">📬</div></div>
       </div>
 
@@ -609,11 +609,23 @@ textarea.input{resize:vertical;min-height:80px;}
         <div class="form-group"><label class="form-label">Size</label><input class="input" id="artSize" placeholder="e.g. 18 × 24 inches"></div>
       </div>
       <div class="form-row">
-        <div class="form-group"><label class="form-label">Price (₹) *</label><input class="input" id="artPrice" type="number" placeholder="18000"></div>
+        <div class="form-group"><label class="form-label">Price (Rs. ) *</label><input class="input" id="artPrice" type="number" placeholder="18000"></div>
         <div class="form-group"><label class="form-label">Year</label><input class="input" id="artYear" type="number" placeholder="2025"></div>
       </div>
       <div class="form-group"><label class="form-label">Description</label><textarea class="input" id="artDesc" placeholder="Story behind this piece…"></textarea></div>
-      <div class="form-group"><label class="form-label">Image URL</label><input class="input" id="artImg" placeholder="https://…"></div>
+      <div class="form-group">
+        <label class="form-label">Artwork Image</label>
+        <input type="hidden" id="artImg">
+        <div id="imgPreviewWrap" style="margin-bottom:8px;display:none;">
+          <img id="imgPreview" src="" style="max-width:100%;max-height:160px;border-radius:4px;border:1px solid var(--border);object-fit:cover;">
+        </div>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;background:var(--surface2);border:1px dashed var(--border);border-radius:6px;padding:12px 16px;">
+          <span style="font-size:1.4rem;">📁</span>
+          <span id="imgFileName" style="font-size:0.82rem;color:var(--dim);">Click to upload image (JPG, PNG, WEBP)</span>
+          <input type="file" id="artImgFile" accept="image/*" style="display:none;" onchange="previewArtworkImage(this)">
+        </label>
+        <div id="imgUploadStatus" style="font-size:0.75rem;margin-top:4px;color:var(--dim);"></div>
+      </div>
       <div class="form-group"><label class="form-label">Tags (comma-separated)</label><input class="input" id="artTags" placeholder="portrait, graphite, figurative"></div>
       <div style="display:flex;gap:16px;margin-top:4px;">
         <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;cursor:pointer;">
@@ -761,7 +773,7 @@ async function loadDashboard() {
   document.getElementById('s-avail').textContent = s.artworks.available;
   document.getElementById('s-total').textContent = s.artworks.total;
   document.getElementById('s-sold').textContent  = s.artworks.sold;
-  document.getElementById('s-rev').textContent   = '₹' + s.orders.revenue.toLocaleString('en-IN');
+  document.getElementById('s-rev').textContent   = 'Rs. ' + s.orders.revenue.toLocaleString('en-IN');
   document.getElementById('s-pend').textContent  = s.orders.pending;
   document.getElementById('qs-views').textContent = s.artworks.totalViews.toLocaleString();
   document.getElementById('qs-subs').textContent  = s.newsletter.subscribers;
@@ -777,7 +789,7 @@ async function loadDashboard() {
       <tr>
         <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.artworkTitle}</td>
         <td>${o.buyerName}</td>
-        <td style="color:var(--gold);">₹${o.price.toLocaleString('en-IN')}</td>
+        <td style="color:var(--gold);">Rs. ${o.price.toLocaleString('en-IN')}</td>
         <td>${statusBadge(o.status)}</td>
       </tr>`).join('');
   }
@@ -797,7 +809,7 @@ async function loadDashboard() {
     <tr>
       <td>${a.title}</td>
       <td style="color:var(--blue);">${a.views}</td>
-      <td style="color:var(--gold);">₹${a.price.toLocaleString('en-IN')}</td>
+      <td style="color:var(--gold);">Rs. ${a.price.toLocaleString('en-IN')}</td>
     </tr>`).join('');
 }
 
@@ -833,7 +845,7 @@ function renderArtworks(arts) {
       <div class="aac-body">
         <div class="aac-title">${a.title}</div>
         <div class="aac-meta">${a.medium} · ${a.size}</div>
-        <div class="aac-price">₹${a.price.toLocaleString('en-IN')}</div>
+        <div class="aac-price">Rs. ${a.price.toLocaleString('en-IN')}</div>
         <div class="aac-actions">
           <button class="btn btn-ghost btn-sm" onclick="openArtworkModal('${a.id}')">✏ Edit</button>
           <button class="btn btn-danger btn-sm" onclick="deleteArtwork('${a.id}','${a.title.replace(/'/g,"\\'")}')">🗑</button>
@@ -854,6 +866,15 @@ function openArtworkModal(id) {
   document.getElementById('artYear').value      = a?.year || new Date().getFullYear();
   document.getElementById('artDesc').value      = a?.description || '';
   document.getElementById('artImg').value       = a?.image || '';
+  // Reset file upload UI
+  document.getElementById('artImgFile').value   = '';
+  document.getElementById('imgFileName').textContent = a?.image ? 'Current image saved' : 'Click to upload image (JPG, PNG, WEBP)';
+  if (a?.image) {
+    document.getElementById('imgPreview').src = a.image;
+    document.getElementById('imgPreviewWrap').style.display = 'block';
+  } else {
+    document.getElementById('imgPreviewWrap').style.display = 'none';
+  }
   document.getElementById('artTags').value      = (a?.tags || []).join(', ');
   document.getElementById('artFeatured').checked= a?.featured || false;
   document.getElementById('artSold').checked    = a?.sold || false;
@@ -861,6 +882,35 @@ function openArtworkModal(id) {
 }
 async function saveArtwork() {
   const id = document.getElementById('artId').value;
+
+  // Upload image file first if one was selected
+  const fileInput = document.getElementById('artImgFile');
+  if (fileInput.files && fileInput.files[0]) {
+    const statusEl = document.getElementById('imgUploadStatus');
+    statusEl.textContent = 'Uploading image…';
+    const formData = new FormData();
+    formData.append('file', fileInput.files[0]);
+    try {
+      const upRes = await fetch('/api/upload', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + localStorage.getItem('dipika_admin_token') },
+        body: formData
+      });
+      const upData = await upRes.json();
+      if (upRes.ok) {
+        document.getElementById('artImg').value = upData.url;
+        statusEl.textContent = '';
+      } else {
+        toast('Image upload failed: ' + upData.error, 'error');
+        statusEl.textContent = '';
+        return;
+      }
+    } catch (e) {
+      toast('Image upload error', 'error');
+      return;
+    }
+  }
+
   const body = {
     title:    document.getElementById('artTitle').value,
     category: document.getElementById('artCat').value,
@@ -883,6 +933,18 @@ async function saveArtwork() {
     closeModal('artModal');
     loadArtworks();
   }
+}
+
+function previewArtworkImage(input) {
+  const file = input.files[0];
+  if (!file) return;
+  document.getElementById('imgFileName').textContent = file.name;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('imgPreview').src = e.target.result;
+    document.getElementById('imgPreviewWrap').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
 }
 async function deleteArtwork(id, title) {
   if (!confirm(`Delete "${title}"? This cannot be undone.`)) return;
@@ -909,7 +971,7 @@ async function loadOrders() {
       <td style="font-family:monospace;font-size:0.68rem;color:var(--dim);">${o.id.slice(-8)}</td>
       <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.artworkTitle}</td>
       <td>${o.buyerName}<div style="font-size:0.68rem;color:var(--dim);">${o.buyerEmail}</div></td>
-      <td style="color:var(--gold);">₹${o.price.toLocaleString('en-IN')}</td>
+      <td style="color:var(--gold);">Rs. ${o.price.toLocaleString('en-IN')}</td>
       <td style="font-size:0.72rem;color:var(--dim);">${fmtDate(o.createdAt)}</td>
       <td>${statusBadge(o.status)}</td>
       <td><button class="btn btn-ghost btn-xs" onclick="openOrder('${o.id}')">Details</button></td>
@@ -932,7 +994,7 @@ async function openOrder(id) {
     </div>
     <div class="form-group"><div class="form-label">Message</div><div style="color:var(--dim);font-size:0.85rem;">${o.message || '—'}</div></div>
     <div class="form-row">
-      <div class="form-group"><div class="form-label">Amount</div><div style="color:var(--gold);font-size:1.2rem;font-family:serif;">₹${o.price.toLocaleString('en-IN')}</div></div>
+      <div class="form-group"><div class="form-label">Amount</div><div style="color:var(--gold);font-size:1.2rem;font-family:serif;">Rs. ${o.price.toLocaleString('en-IN')}</div></div>
       <div class="form-group"><div class="form-label">Current Status</div><div style="margin-top:4px;">${statusBadge(o.status)}</div></div>
     </div>
     <div class="form-group"><div class="form-label">Date</div><div style="color:var(--dim);">${new Date(o.createdAt).toLocaleString()}</div></div>

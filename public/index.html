@@ -60,7 +60,9 @@ body.cur-hover .cursor  { width: 20px; height: 20px; background: var(--gold); }
 body.cur-hover .cursor-ring { width: 60px; height: 60px; border-color: var(--gold); }
 body.cur-click .cursor  { width: 6px; height: 6px; }
 
-
+/* ════════════════════════════════════════
+   INTRO — GOD LEVEL
+════════════════════════════════════════ */
 #intro {
   position: fixed;
   inset: 0;
@@ -858,7 +860,7 @@ footer { background: var(--deep); padding: 60px 48px 40px; border-top: 1px solid
       </div>
       <div class="float-badge fb-br">
         <div><span class="fb-dot"></span><span style="font-weight:600;font-size:12px;color:#1a1410;">Just sold</span></div>
-        <div style="font-size:11px;color:var(--sepia);margin-top:2px;">The Wanderer · ₹16,500</div>
+        <div style="font-size:11px;color:var(--sepia);margin-top:2px;">The Wanderer · Rs. 16,500</div>
       </div>
 
       <!-- Card 1: Portrait -->
@@ -910,7 +912,7 @@ footer { background: var(--deep); padding: 60px 48px 40px; border-top: 1px solid
             <div class="art-title-sm">Reverie Portrait</div>
             <div style="font-size:10px;color:var(--sepia);margin-top:1px;">Graphite · 9×12 in</div>
           </div>
-          <div class="art-price-sm">₹22,000</div>
+          <div class="art-price-sm">Rs. 22,000</div>
         </div>
       </div>
 
@@ -951,7 +953,7 @@ footer { background: var(--deep); padding: 60px 48px 40px; border-top: 1px solid
             <div class="art-title-sm">Midnight Garden</div>
             <div style="font-size:10px;color:var(--sepia);margin-top:1px;">Ink & watercolor · 8×11 in</div>
           </div>
-          <div class="art-price-sm">₹14,500</div>
+          <div class="art-price-sm">Rs. 14,500</div>
         </div>
       </div>
 
@@ -991,7 +993,7 @@ footer { background: var(--deep); padding: 60px 48px 40px; border-top: 1px solid
             <div class="art-title-sm">The Wanderer</div>
             <div style="font-size:10px;color:var(--sepia);margin-top:1px;">Charcoal & gold leaf · 10×10 in</div>
           </div>
-          <div class="art-price-sm">₹16,500</div>
+          <div class="art-price-sm">Rs. 16,500</div>
         </div>
       </div>
 
@@ -1028,7 +1030,7 @@ footer { background: var(--deep); padding: 60px 48px 40px; border-top: 1px solid
             <div class="art-title-sm">In Stillness</div>
             <div style="font-size:10px;color:var(--sepia);margin-top:1px;">Graphite · 7×9 in</div>
           </div>
-          <div class="art-price-sm">₹18,000</div>
+          <div class="art-price-sm">Rs. 18,000</div>
         </div>
       </div>
 
@@ -1106,7 +1108,7 @@ footer { background: var(--deep); padding: 60px 48px 40px; border-top: 1px solid
         <div class="g-art-title">Reverie Portrait</div>
         <div class="g-art-meta">GRAPHITE ON CARTRIDGE PAPER · 18×24 IN</div>
         <div class="g-art-row">
-          <div class="g-price">₹22,000</div>
+          <div class="g-price">Rs. 22,000</div>
           <button class="g-btn">View & Buy</button>
         </div>
       </div>
@@ -1136,7 +1138,7 @@ footer { background: var(--deep); padding: 60px 48px 40px; border-top: 1px solid
       <div class="g-overlay">
         <div class="g-art-title">Midnight Garden</div>
         <div class="g-art-meta">INK & WATERCOLOR · 8×11 IN</div>
-        <div class="g-art-row"><div class="g-price">₹14,500</div><button class="g-btn">View & Buy</button></div>
+        <div class="g-art-row"><div class="g-price">Rs. 14,500</div><button class="g-btn">View & Buy</button></div>
       </div>
     </div>
 
@@ -1164,7 +1166,7 @@ footer { background: var(--deep); padding: 60px 48px 40px; border-top: 1px solid
       <div class="g-overlay">
         <div class="g-art-title">The Wanderer</div>
         <div class="g-art-meta">CHARCOAL & GOLD LEAF · 10×10 IN</div>
-        <div class="g-art-row"><div class="g-price">₹16,500</div><button class="g-btn">View & Buy</button></div>
+        <div class="g-art-row"><div class="g-price">Rs. 16,500</div><button class="g-btn">View & Buy</button></div>
       </div>
     </div>
 
@@ -1190,7 +1192,7 @@ footer { background: var(--deep); padding: 60px 48px 40px; border-top: 1px solid
       <div class="g-overlay">
         <div class="g-art-title">In Stillness</div>
         <div class="g-art-meta">GRAPHITE · 12×16 IN</div>
-        <div class="g-art-row"><div class="g-price">₹18,000</div><button class="g-btn">View & Buy</button></div>
+        <div class="g-art-row"><div class="g-price">Rs. 18,000</div><button class="g-btn">View & Buy</button></div>
       </div>
     </div>
 
@@ -1223,9 +1225,11 @@ footer { background: var(--deep); padding: 60px 48px 40px; border-top: 1px solid
       <div class="g-overlay">
         <div class="g-art-title">Valley at Dawn</div>
         <div class="g-art-meta">PEN & INK · 14×10 IN</div>
-        <div class="g-art-row"><div class="g-price">₹12,000</div><button class="g-btn">View & Buy</button></div>
+        <div class="g-art-row"><div class="g-price">Rs. 12,000</div><button class="g-btn">View & Buy</button></div>
       </div>
     </div>
+    <!-- Admin-added artworks appear here, inside the same grid -->
+    <div id="extraArtworksGrid" style="display:contents;"></div>
   </div>
 </section>
 
@@ -1329,7 +1333,7 @@ footer { background: var(--deep); padding: 60px 48px 40px; border-top: 1px solid
   <div style="margin-top:40px;padding:36px;background:var(--cream);border:1px solid rgba(139,111,71,0.15);display:flex;align-items:center;justify-content:space-between;gap:40px;" class="reveal">
     <div>
       <div style="font-family:var(--font-display);font-size:20px;font-weight:700;font-style:italic;color:var(--ink);margin-bottom:6px;">Want something custom?</div>
-      <div style="font-size:14px;color:rgba(26,20,16,0.55);font-weight:300;max-width:500px;line-height:1.7;">Commission a portrait of your loved one, a pet, a place, or anything that matters to you. Delivery in 2–3 weeks. Starts at ₹8,000.</div>
+      <div style="font-size:14px;color:rgba(26,20,16,0.55);font-weight:300;max-width:500px;line-height:1.7;">Commission a portrait of your loved one, a pet, a place, or anything that matters to you. Delivery in 2–3 weeks. Starts at Rs. 8,000.</div>
     </div>
     <button class="btn-primary" style="white-space:nowrap;" onclick="document.querySelector('.cta-section').scrollIntoView({behavior:'smooth'})">Request a commission →</button>
   </div>
@@ -1453,29 +1457,18 @@ footer { background: var(--deep); padding: 60px 48px 40px; border-top: 1px solid
 <div class="modal-overlay" id="checkoutModal" onclick="closeModal(event, 'checkoutModal')">
   <div class="modal" style="position:relative; max-width: 500px; display:block; padding: 32px;">
     <button class="modal-close" onclick="document.getElementById('checkoutModal').classList.remove('open')">×</button>
-    <h2 class="modal-title">Secure Checkout</h2>
+    <h2 class="modal-title">Checkout</h2>
     <p class="modal-desc" id="checkoutDesc"></p>
     <form id="checkoutForm" onsubmit="handleCheckout(event)">
       <div class="form-group">
         <label class="form-label">Shipping Address</label>
         <textarea id="coAddress" class="form-input" rows="3" required></textarea>
       </div>
-      <div class="form-group">
-        <label class="form-label">Card Number (Simulated)</label>
-        <input type="text" id="coCard" class="form-input" placeholder="4242 4242 4242 4242" required>
-      </div>
-      <div style="display:flex; gap:16px;">
-        <div class="form-group" style="flex:1;">
-          <label class="form-label">Expiry</label>
-          <input type="text" class="form-input" placeholder="MM/YY" required>
-        </div>
-        <div class="form-group" style="flex:1;">
-          <label class="form-label">CVC</label>
-          <input type="text" class="form-input" placeholder="123" required>
-        </div>
-      </div>
       <div id="coError" style="color:red; font-size:12px; margin-bottom:12px;"></div>
-      <button type="submit" class="modal-btn" id="coBtn">Pay Now</button>
+      <div style="display: flex; gap: 10px; align-items: stretch;">
+        <button type="submit" class="modal-btn" id="coBtn" style="flex: 1; margin: 0;">Pay with eSewa</button>
+        <div id="gpay-container"></div>
+      </div>
     </form>
   </div>
 </div>
@@ -1647,11 +1640,11 @@ function setTab(el) {
    MODAL
 ══════════════════════════════════════ */
 const artworks = [
-  { eyebrow:'Portrait · Graphite', title:'Reverie Portrait', desc:"A contemplative portrait drawn entirely in graphite — studying light, shadow, and the quiet space between expression and feeling. The eyes took three sessions to get right.", medium:'Graphite on 300gsm cartridge paper', size:'18 × 24 inches', year:'2024', edition:'Original, one of one', price:'₹22,000', shipping:'Free · Flat-packed with certificate' },
-  { eyebrow:'Botanical · Ink & Watercolor', title:'Midnight Garden', desc:"A botanical study drawn late at night with a fine-nib pen, then washed with pale watercolor. The rose is based on one from my mother's garden.", medium:'Fineliner ink + watercolor on 250gsm paper', size:'8 × 11 inches', year:'2024', edition:'Original, one of one', price:'₹14,500', shipping:'Free · Flat-packed with certificate' },
-  { eyebrow:'Abstract · Charcoal & Gold Leaf', title:'The Wanderer', desc:"An expression of displacement and movement — charcoal gestural marks with real gold leaf detail pressed into specific intersections. About the feeling of being between places.", medium:'Charcoal + gold leaf on 200gsm paper', size:'10 × 10 inches', year:'2025', edition:'Original, one of one', price:'₹16,500', shipping:'Free · Flat-packed with certificate' },
-  { eyebrow:'Figure Study · Graphite', title:'In Stillness', desc:"A figure study exploring posture, fabric drape, and negative space. The minimal approach — just enough marks to suggest everything — is something I worked on for months to achieve.", medium:'Graphite on 300gsm Bristol paper', size:'12 × 16 inches', year:'2024', edition:'Original, one of one', price:'₹18,000', shipping:'Free · Flat-packed with certificate' },
-  { eyebrow:'Landscape · Pen & Ink', title:'Valley at Dawn', desc:"A cross-hatched pen and ink landscape capturing the first light over mountain valleys. Drawn from a photograph I took on a solo trek in Himachal Pradesh.", medium:'Fineliner pen on 180gsm cartridge', size:'14 × 10 inches', year:'2025', edition:'Original, one of one', price:'₹12,000', shipping:'Free · Rolled with certificate' }
+  { eyebrow:'Portrait · Graphite', title:'Reverie Portrait', desc:"A contemplative portrait drawn entirely in graphite — studying light, shadow, and the quiet space between expression and feeling. The eyes took three sessions to get right.", medium:'Graphite on 300gsm cartridge paper', size:'18 × 24 inches', year:'2024', edition:'Original, one of one', price:'Rs. 22,000', shipping:'Free · Flat-packed with certificate' },
+  { eyebrow:'Botanical · Ink & Watercolor', title:'Midnight Garden', desc:"A botanical study drawn late at night with a fine-nib pen, then washed with pale watercolor. The rose is based on one from my mother's garden.", medium:'Fineliner ink + watercolor on 250gsm paper', size:'8 × 11 inches', year:'2024', edition:'Original, one of one', price:'Rs. 14,500', shipping:'Free · Flat-packed with certificate' },
+  { eyebrow:'Abstract · Charcoal & Gold Leaf', title:'The Wanderer', desc:"An expression of displacement and movement — charcoal gestural marks with real gold leaf detail pressed into specific intersections. About the feeling of being between places.", medium:'Charcoal + gold leaf on 200gsm paper', size:'10 × 10 inches', year:'2025', edition:'Original, one of one', price:'Rs. 16,500', shipping:'Free · Flat-packed with certificate' },
+  { eyebrow:'Figure Study · Graphite', title:'In Stillness', desc:"A figure study exploring posture, fabric drape, and negative space. The minimal approach — just enough marks to suggest everything — is something I worked on for months to achieve.", medium:'Graphite on 300gsm Bristol paper', size:'12 × 16 inches', year:'2024', edition:'Original, one of one', price:'Rs. 18,000', shipping:'Free · Flat-packed with certificate' },
+  { eyebrow:'Landscape · Pen & Ink', title:'Valley at Dawn', desc:"A cross-hatched pen and ink landscape capturing the first light over mountain valleys. Drawn from a photograph I took on a solo trek in Himachal Pradesh.", medium:'Fineliner pen on 180gsm cartridge', size:'14 × 10 inches', year:'2025', edition:'Original, one of one', price:'Rs. 12,000', shipping:'Free · Rolled with certificate' }
 ];
 
 function openModal(idx) {
@@ -1715,13 +1708,80 @@ let artworksData = [];
 let currentArtworkId = null;
 let currentAuthAction = 'login';
 
+// IDs of the 5 artworks already hardcoded in the HTML gallery
+const HARDCODED_IDS = new Set(['aw_001', 'aw_002', 'aw_003', 'aw_004', 'aw_005']);
+
 async function fetchArtworks() {
   const res = await fetch('/api/artworks');
-  if (res.ok) {
-    const json = await res.json();
-    artworksData = json.data;
-  }
+  if (!res.ok) return;
+  const json = await res.json();
+  artworksData = json.data;
+  renderExtraArtworks();
 }
+
+function renderExtraArtworks() {
+  const grid = document.getElementById('extraArtworksGrid');
+  if (!grid) return;
+  // Only show artworks NOT in the hardcoded 5
+  const extras = artworksData.filter(a => !HARDCODED_IDS.has(a.id));
+  if (extras.length === 0) { grid.style.display = 'none'; return; }
+  grid.style.display = 'grid';
+  grid.innerHTML = extras.map(art => {
+    const soldBadge = art.sold ? `<div style="position:absolute;top:12px;right:12px;background:rgba(44,36,32,0.85);color:#f5f0e8;font-size:10px;letter-spacing:2px;padding:4px 10px;border-radius:2px;font-family:var(--font-body);">SOLD</div>` : '';
+    const imageContent = art.image && (art.image.startsWith('/uploads/') || (art.image.startsWith('http') && !art.image.includes('google.com/url')))
+      ? `<img src="${art.image}" alt="${art.title}" style="width:100%;height:100%;object-fit:cover;" onerror="this.parentElement.innerHTML=fallbackSVG()">`
+      : fallbackSVG();
+    return `
+    <div class="g-card" onclick="openGalleryModal('${art.id}')" style="position:relative;cursor:pointer;">
+      <div class="g-img" style="height:260px;overflow:hidden;background:#f0ebe0;display:flex;align-items:center;justify-content:center;">
+        ${imageContent}
+      </div>
+      ${soldBadge}
+      <div class="g-overlay">
+        <div class="g-art-title">${art.title}</div>
+        <div class="g-art-meta">${(art.medium || '').toUpperCase()}${art.size ? ' · ' + art.size : ''}</div>
+        <div class="g-art-row">
+          <div class="g-price">Rs. ${Number(art.price).toLocaleString()}</div>
+          ${art.sold ? '<span style="font-size:12px;opacity:0.7;">Sold</span>' : '<button class="g-btn">View &amp; Buy</button>'}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function fallbackSVG() {
+  return `<svg width="160" height="160" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+    <rect width="160" height="160" fill="#f0ebe0"/>
+    <g fill="none" stroke="#c9a84c" stroke-width="1.2" opacity="0.6">
+      <rect x="20" y="20" width="120" height="120" rx="2"/>
+      <path d="M20,100 Q50,70 80,85 Q110,100 140,70"/>
+      <circle cx="50" cy="55" r="15" stroke="#8b6f20"/>
+    </g>
+    <text x="80" y="148" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="10" fill="rgba(139,111,71,0.5)">Dipika Art</text>
+  </svg>`;
+}
+
+function openGalleryModal(artworkId) {
+  currentArtworkId = artworkId;
+  const art = artworksData.find(a => a.id === artworkId);
+  if (!art) return;
+  document.getElementById('modalTitle').textContent = art.title;
+  document.getElementById('modalEyebrow').textContent = art.category ? art.category.toUpperCase() : '';
+  document.getElementById('modalPrice').textContent = 'Rs. ' + Number(art.price).toLocaleString();
+  document.getElementById('modalDesc').textContent = art.description || '';
+  document.getElementById('modalSpecs').textContent = [(art.medium || ''), (art.size || ''), (art.year || '')].filter(Boolean).join(' · ');
+  // Show image in modal if available
+  const imgDiv = document.getElementById('modalImg');
+  if (art.image && (art.image.startsWith('/uploads/') || (art.image.startsWith('http') && !art.image.includes('google.com/url')))) {
+    imgDiv.style.backgroundImage = `url(${art.image})`;
+    imgDiv.style.backgroundSize = 'cover';
+    imgDiv.style.backgroundPosition = 'center';
+  } else {
+    imgDiv.style.backgroundImage = '';
+  }
+  document.getElementById('modal').classList.add('open');
+}
+
 fetchArtworks();
 
 function checkAuth() {
@@ -1798,32 +1858,83 @@ function handleArtworkAction() {
 
 function openCheckoutModal() {
   const art = artworksData.find(w => w.id === currentArtworkId);
-  document.getElementById('checkoutDesc').textContent = 'Purchasing: ' + (art ? art.title : 'Artwork') + ' for ₹' + (art ? art.price : '');
+  document.getElementById('checkoutDesc').textContent = 'Purchasing: ' + (art ? art.title : 'Artwork') + ' for Rs. ' + (art ? art.price : '');
   document.getElementById('checkoutModal').classList.add('open');
 }
+
+window.addEventListener('DOMContentLoaded', () => {
+  const urlParams = new URLSearchParams(window.location.search);
+  const paymentStatus = urlParams.get('payment');
+  if (paymentStatus === 'success') {
+    alert('Payment successful! Your order has been placed.');
+    window.history.replaceState({}, document.title, "/");
+  } else if (paymentStatus === 'failed') {
+    alert('Payment failed or was canceled.');
+    window.history.replaceState({}, document.title, "/");
+  }
+});
 
 async function handleCheckout(e) {
   e.preventDefault();
   const address = document.getElementById('coAddress').value;
-  const card = document.getElementById('coCard').value;
   const token = localStorage.getItem('token');
+  const btn = document.getElementById('coBtn');
   
-  const res = await fetch('/api/orders/checkout', {
-    method: 'POST',
-    headers: { 
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + token
-    },
-    body: JSON.stringify({ artworkId: currentArtworkId, shippingAddress: address, cardNumber: card })
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    document.getElementById('coError').textContent = data.error || 'Checkout failed';
-  } else {
-    alert('Payment successful!');
-    document.getElementById('checkoutModal').classList.remove('open');
-    document.getElementById('checkoutForm').reset();
-    fetchArtworks(); // refresh artwork state
+  btn.textContent = 'Redirecting to eSewa...';
+  btn.disabled = true;
+  
+  try {
+    const res = await fetch('/api/orders/init-payment', {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token
+      },
+      body: JSON.stringify({ artworkId: currentArtworkId, shippingAddress: address })
+    });
+    
+    const data = await res.json();
+    if (!res.ok) {
+      document.getElementById('coError').textContent = data.error || 'Initialization failed';
+      btn.textContent = 'Pay with eSewa';
+      btn.disabled = false;
+      return;
+    }
+    
+    // Create an invisible form and submit it to eSewa
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = 'https://rc-epay.esewa.com.np/api/epay/main/v2/form';
+    
+    const fields = {
+      amount: data.amount,
+      tax_amount: data.tax_amount,
+      total_amount: data.total_amount,
+      transaction_uuid: data.transaction_uuid,
+      product_code: data.product_code,
+      product_service_charge: data.product_service_charge,
+      product_delivery_charge: data.product_delivery_charge,
+      success_url: data.success_url,
+      failure_url: data.failure_url,
+      signed_field_names: data.signed_field_names,
+      signature: data.signature
+    };
+    
+    for (const key in fields) {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = key;
+      input.value = fields[key];
+      form.appendChild(input);
+    }
+    
+    document.body.appendChild(form);
+    form.submit();
+    
+  } catch (err) {
+    document.getElementById('coError').textContent = 'Network error occurred.';
+    btn.textContent = 'Pay with eSewa';
+    btn.disabled = false;
   }
 }
 
@@ -1846,11 +1957,111 @@ async function openOrdersModal() {
   document.getElementById('ordersList').innerHTML = data.data.map(o => `
     <div class="order-card">
       <div class="o-title">${o.artworkTitle}</div>
-      <div class="o-meta">Price: ₹${o.price} &middot; Date: ${new Date(o.createdAt).toLocaleDateString()}</div>
+      <div class="o-meta">Price: Rs. ${o.price} &middot; Date: ${new Date(o.createdAt).toLocaleDateString()}</div>
       <div class="o-status ${o.status}">${o.status}</div>
     </div>
   `).join('');
 }
 </script>
+<script>
+/* ══════════════════════════════════════
+   GOOGLE PAY (TEST MODE)
+══════════════════════════════════════ */
+const baseRequest = { apiVersion: 2, apiVersionMinor: 0 };
+const allowedCardNetworks = ["AMEX", "DISCOVER", "INTERAC", "JCB", "MASTERCARD", "VISA"];
+const allowedCardAuthMethods = ["PAN_ONLY", "CRYPTOGRAM_3DS"];
+const baseCardPaymentMethod = {
+  type: 'CARD',
+  parameters: {
+    allowedAuthMethods: allowedCardAuthMethods,
+    allowedCardNetworks: allowedCardNetworks
+  }
+};
+const cardPaymentMethod = Object.assign({}, baseCardPaymentMethod, {
+  tokenizationSpecification: {
+    type: 'PAYMENT_GATEWAY',
+    parameters: { 'gateway': 'example', 'gatewayMerchantId': 'exampleGatewayMerchantId' }
+  }
+});
+
+let paymentsClient = null;
+
+function getGoogleIsReadyToPayRequest() {
+  return Object.assign({}, baseRequest, { allowedPaymentMethods: [baseCardPaymentMethod] });
+}
+
+function getGooglePaymentDataRequest() {
+  const paymentDataRequest = Object.assign({}, baseRequest);
+  paymentDataRequest.allowedPaymentMethods = [cardPaymentMethod];
+  paymentDataRequest.transactionInfo = {
+    totalPriceStatus: 'FINAL',
+    totalPrice: '0.00',
+    currencyCode: 'NPR',
+    countryCode: 'NP'
+  };
+  paymentDataRequest.merchantInfo = {
+    merchantName: 'Dipika Art',
+    merchantId: '12345678901234567890'
+  };
+  return paymentDataRequest;
+}
+
+function onGooglePayLoaded() {
+  paymentsClient = new google.payments.api.PaymentsClient({environment: 'TEST'});
+  paymentsClient.isReadyToPay(getGoogleIsReadyToPayRequest())
+    .then(function(response) {
+      if (response.result) {
+        const button = paymentsClient.createButton({
+          onClick: onGooglePaymentButtonClicked,
+          buttonSizeMode: 'fill'
+        });
+        document.getElementById('gpay-container').appendChild(button);
+      }
+    }).catch(console.error);
+}
+
+function onGooglePaymentButtonClicked() {
+  const address = document.getElementById('coAddress').value;
+  if (!address) {
+    document.getElementById('coError').textContent = 'Please enter a shipping address first.';
+    return;
+  }
+  document.getElementById('coError').textContent = '';
+
+  const paymentDataRequest = getGooglePaymentDataRequest();
+  const art = artworksData.find(w => w.id === currentArtworkId);
+  paymentDataRequest.transactionInfo.totalPrice = art.price.toString();
+  
+  paymentsClient.loadPaymentData(paymentDataRequest)
+    .then(function(paymentData) {
+      processGooglePayment(paymentData);
+    }).catch(console.error);
+}
+
+async function processGooglePayment(paymentData) {
+  const token = localStorage.getItem('token');
+  const address = document.getElementById('coAddress').value;
+  
+  try {
+    const res = await fetch('/api/orders/gpay-checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ artworkId: currentArtworkId, shippingAddress: address, paymentData })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      alert('Google Pay successful! Your order has been placed.');
+      document.getElementById('checkoutModal').classList.remove('open');
+      document.getElementById('checkoutForm').reset();
+      fetchArtworks(); 
+    } else {
+      document.getElementById('coError').textContent = data.error || 'Google Pay failed';
+    }
+  } catch (err) {
+    document.getElementById('coError').textContent = 'Network error occurred.';
+  }
+}
+</script>
+<script async src="https://pay.google.com/gp/p/js/pay.js" onload="onGooglePayLoaded()"></script>
 </body>
 </html>

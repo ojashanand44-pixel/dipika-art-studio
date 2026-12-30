@@ -12,5 +12,12 @@
     "passwordHash": "df3ab91daabaf6f92a9a712235054fafe0c175b8d15bef25739e85de39d216b0",
     "role": "customer",
     "createdAt": "2026-04-29T07:59:49.125Z"
+  },
+  {
+    "id": "usr_my9s5a7c_6853e029",
+    "username": "ojash",
+    "passwordHash": "290fb56ae0bc25b40d878a4f98b0597a6166e0c9c977a3477591c24328d5b892",
+    "role": "customer",
+    "createdAt": "2026-12-30T06:54:40.874Z"
   }
 ]
